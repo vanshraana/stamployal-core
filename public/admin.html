@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StampLoyal - Super Admin Console</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+
+  <!-- ADMIN AUTH SCREEN (SHOWN BY DEFAULT IF NOT LOGGED IN) -->
+  <div id="admin-auth-screen" class="auth-container">
+    <div class="auth-card">
+      <div class="auth-header">
+        <div class="logo" style="justify-content: center;">
+          <div class="logo-box">
+            <i data-lucide="shield" class="logo-icon-black"></i>
+          </div>
+          <h1 style="font-size: 1.5rem; font-weight: 700; letter-spacing: -0.03em;">StampLoyal</h1>
+        </div>
+        <p class="subtitle">Platform Administrator</p>
+      </div>
+
+      <form id="admin-login-form">
+        <h2 style="font-size: 1.25rem; font-weight: 600; margin-bottom: 0.25rem;">Administrator Sign In</h2>
+        <p style="color: var(--text-secondary); font-size: 0.875rem; margin-bottom: 1.5rem;">Access the SaaS supervision panel</p>
+
+        <div class="form-group">
+          <label for="admin-email">Admin Email</label>
+          <input type="email" id="admin-email" required placeholder="admin@stamployal.com">
+        </div>
+
+        <div class="form-group">
+          <label for="admin-password">Password</label>
+          <input type="password" id="admin-password" required placeholder="••••••••">
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-full btn-large" style="margin-top: 0.5rem; background-color: var(--accent-blue); border-color: var(--accent-blue); color: white;">
+          Authorize Operator
+        </button>
+
+        <p class="auth-toggle-text">
+          Looking for the Shop Portal? <a href="/">Merchant Login</a>
+        </p>
+      </form>
+    </div>
+  </div>
+
+  <!-- ADMIN CONSOLE CONTAINER (HIDDEN BY DEFAULT) -->
+  <div id="admin-console-screen" class="hidden" style="display: flex; flex-direction: column; min-height: 100vh;">
+    <!-- App Header -->
+    <header class="app-header">
+      <div class="container header-container">
+        <div class="header-left">
+          <div class="shop-logo-box">
+            <i data-lucide="shield" class="header-logo-icon"></i>
+          </div>
+          <div class="shop-details">
+            <h2 class="shop-title">Admin Console</h2>
+            <span class="shop-email">SaaS Platform Operator</span>
+          </div>
+        </div>
+        <div class="header-right">
+          <div class="status-indicator" style="background-color: rgba(74, 144, 217, 0.08); border-color: rgba(74, 144, 217, 0.15); color: var(--accent-blue);">
+            <span class="status-dot" style="background-color: var(--accent-blue); box-shadow: 0 0 8px var(--accent-blue);"></span>
+            <span>Operator Online</span>
+          </div>
+          <button id="btn-admin-logout" class="btn btn-secondary" style="padding: 0.5rem 0.875rem;">
+            <i data-lucide="log-out" style="width: 14px; height: 14px;"></i> Logout
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Navigation Tab Bar -->
+    <nav class="dashboard-nav">
+      <div class="container nav-container">
+        <button class="tab-btn active" data-tab="overview">
+          <i data-lucide="layout-dashboard" style="width: 16px; height: 16px;"></i> Overview
+        </button>
+        <button class="tab-btn" data-tab="settings">
+          <i data-lucide="settings" style="width: 16px; height: 16px;"></i> Settings
+        </button>
+      </div>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      <div class="container">
+        
+        <!-- VIEW 1: OVERVIEW -->
+        <div id="view-overview" class="tab-view">
+          <div class="view-header">
+          <div class="view-title-area">
+            <h2>Operations Overview</h2>
+            <p class="view-subtitle">Monitor tenant activities, subscription revenues, and API costs</p>
+          </div>
+          <button id="btn-create-shop" class="btn btn-primary" style="background-color: #ffffff; color: #0a0a0a;">
+            <i data-lucide="plus-circle" style="width: 16px; height: 16px;"></i> Create New Shop
+          </button>
+        </div>
+
+        <!-- Metrics Row -->
+        <div class="admin-metrics-grid" style="margin-bottom: 2rem;">
+          <div class="card stat-card">
+            <p class="stat-label">Total Tenants</p>
+            <h3 id="metric-tenants" class="stat-value">0</h3>
+          </div>
+          <div class="card stat-card">
+            <p class="stat-label">Subscribed (Active)</p>
+            <h3 id="metric-subscribed" class="stat-value">0</h3>
+          </div>
+          <div class="card stat-card">
+            <p class="stat-label">Total MRR</p>
+            <h3 id="metric-mrr" class="stat-value">$0.00</h3>
+          </div>
+          <div class="card stat-card">
+            <p class="stat-label">Meta API Cost</p>
+            <h3 id="metric-apicost" class="stat-value">$0.00</h3>
+          </div>
+          <div class="card stat-card">
+            <p class="stat-label">Net Margin</p>
+            <h3 id="metric-netmargin" class="stat-value">$0.00</h3>
+          </div>
+        </div>
+
+        <!-- Merchant List Table -->
+        <div class="view-title-area" style="margin-bottom: 1rem;">
+          <h3 style="font-size: 1.1rem; font-weight: 600;">Merchant Accounts</h3>
+        </div>
+
+        <div class="table-container">
+          <table class="data-table" id="shops-data-table">
+            <thead>
+              <tr>
+                <th>Shop Name</th>
+                <th>Owner Email</th>
+                <th>Subscription</th>
+                <th>Customers</th>
+                <th>Messages</th>
+                <th>MRR Fee</th>
+                <th>API Cost</th>
+                <th>Profit Margin</th>
+                <th>Access</th>
+                <th style="text-align: right;">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="admin-table-body">
+              <tr>
+                <td colspan="10" style="text-align: center; color: var(--text-secondary); padding: 3rem;">
+                  Loading merchant accounts...
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        </div> <!-- End VIEW 1 -->
+
+        <!-- VIEW 2: SETTINGS -->
+        <div id="view-settings" class="tab-view hidden">
+          <div class="view-header">
+            <div class="view-title-area">
+              <h2>Global Settings</h2>
+              <p class="view-subtitle">Configure system-wide settings and API integrations</p>
+            </div>
+          </div>
+
+          <div class="card" style="max-width: 680px; margin-top: 1.5rem;">
+            <form id="admin-settings-form">
+              <h3 style="font-size: 1.1rem; font-weight: 600; margin-bottom: 1.25rem;">Meta WhatsApp Cloud API Configuration</h3>
+              <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 1.5rem; line-height: 1.5;">
+                These credentials are used platform-wide to send automated WhatsApp notifications to customers when merchants issue stamps or redeem rewards.
+              </p>
+
+              <div class="form-group">
+                <label for="settings-whatsapp-phone-id">WhatsApp Phone Number ID</label>
+                <input type="text" id="settings-whatsapp-phone-id" placeholder="Enter Global Meta Phone Number ID">
+              </div>
+
+              <div class="form-group" style="margin-bottom: 1.5rem;">
+                <label for="settings-whatsapp-token">WhatsApp API Token / System User Token</label>
+                <input type="password" id="settings-whatsapp-token" placeholder="Enter Global Meta System User Token">
+              </div>
+
+              <div style="display: flex; gap: 0.75rem; justify-content: flex-end; align-items: center; border-top: 1px solid var(--border); padding-top: 1.5rem; margin-top: 1.5rem;">
+                <button id="btn-admin-test-whatsapp" type="button" class="btn btn-secondary">
+                  <i data-lucide="send" style="width: 14px; height: 14px;"></i> Test WhatsApp Connection
+                </button>
+                <button type="submit" class="btn btn-primary" style="background-color: var(--accent-blue); border-color: var(--accent-blue); color: white; padding-left: 1.5rem; padding-right: 1.5rem;">
+                  Save Credentials
+                </button>
+              </div>
+            </form>
+          </div>
+        </div> <!-- End VIEW 2 -->
+
+      </div>
+    </main>
+  </div>
+
+  <!-- CREATE NEW SHOP MODAL -->
+  <div id="create-shop-modal" class="modal-overlay">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>Create New Merchant Shop</h3>
+        <button id="create-modal-close" class="drawer-close" style="font-size: 1.25rem;">&times;</button>
+      </div>
+      <form id="create-shop-form">
+        <div class="modal-body">
+          <div class="form-group">
+            <label for="create-shop-name">Shop Name</label>
+            <input type="text" id="create-shop-name" required placeholder="e.g. Brew & Crust">
+          </div>
+          <div class="form-group">
+            <label for="create-owner-email">Owner Email</label>
+            <input type="email" id="create-owner-email" required placeholder="owner@shop.com">
+          </div>
+          <div class="form-group">
+            <label for="create-shop-password">Temporary Password</label>
+            <input type="password" id="create-shop-password" required placeholder="Min 6 characters">
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="create-threshold">Limit (Stamps)</label>
+              <input type="number" id="create-threshold" min="1" max="25" value="5" required>
+            </div>
+            <div class="form-group">
+              <label for="create-mrr-fee">MRR Fee ($)</label>
+              <input type="number" id="create-mrr-fee" min="0" value="49" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="create-reward-desc">Reward Description</label>
+            <input type="text" id="create-reward-desc" required placeholder="Free item on us!">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button id="btn-cancel-create" type="button" class="btn btn-secondary">Cancel</button>
+          <button type="submit" class="btn btn-primary" style="background-color: var(--accent-blue); border-color: var(--accent-blue); color: white;">
+            Create Shop
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- EDIT SHOP MODAL -->
+  <div id="edit-shop-modal" class="modal-overlay">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>Edit Shop Configuration</h3>
+        <button id="edit-modal-close" class="drawer-close" style="font-size: 1.25rem;">&times;</button>
+      </div>
+      <form id="edit-shop-form">
+        <input type="hidden" id="edit-shop-id">
+        <div class="modal-body">
+          <div class="form-group">
+            <label for="edit-shop-name">Shop Name</label>
+            <input type="text" id="edit-shop-name" required placeholder="e.g. Brew & Crust">
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="edit-subscription-status">Subscription Status</label>
+              <select id="edit-subscription-status" required>
+                <option value="trial">Trial</option>
+                <option value="active">Active</option>
+                <option value="suspended">Suspended</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="edit-mrr-fee">MRR Fee ($)</label>
+              <input type="number" id="edit-mrr-fee" min="0" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="edit-threshold">Reward Threshold (Stamps)</label>
+            <input type="number" id="edit-threshold" min="1" max="25" required>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button id="btn-cancel-edit" type="button" class="btn btn-secondary">Cancel</button>
+          <button type="submit" class="btn btn-primary" style="background-color: var(--accent-blue); border-color: var(--accent-blue); color: white;">
+            Save Changes
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- WhatsApp Testing Modal for Admin -->
+  <div id="admin-whatsapp-test-modal" class="modal-overlay">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>WhatsApp Connection Verification</h3>
+        <button id="admin-test-modal-close" class="drawer-close" style="font-size: 1.25rem;">&times;</button>
+      </div>
+      <form id="admin-whatsapp-test-form">
+        <div class="modal-body">
+          <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 1.25rem;">
+            Enter a destination WhatsApp phone number. We will send a test message using the global credentials above to verify integration.
+          </p>
+          <div class="form-group">
+            <label for="admin-test-phone-input">Recipient Phone (10 Digits)</label>
+            <input type="tel" id="admin-test-phone-input" required placeholder="e.g. 98765 43210" pattern="^[6-9]\d{9}$">
+          </div>
+          <div class="form-group" style="margin-top: 1rem;">
+            <label for="admin-test-template-input">Template Name</label>
+            <input type="text" id="admin-test-template-input" required value="jaspers_market_order_confirmation_v1" placeholder="e.g. hello_world" style="text-align: left; letter-spacing: normal;">
+            <span style="font-size: 0.75rem; color: var(--text-secondary); margin-top: 0.25rem; display: block; line-height: 1.4;">
+              Use <strong>hello_world</strong> for Public Test Numbers, or <strong>jaspers_market_order_confirmation_v1</strong> for standard Business Numbers.
+            </span>
+          </div>
+          <div style="display: flex; align-items: center; gap: 0.5rem; margin-top: 1rem;">
+            <input type="checkbox" id="admin-test-params-checkbox" checked style="width: auto; margin: 0;">
+            <label for="admin-test-params-checkbox" style="text-transform: none; font-size: 0.85rem; font-weight: 500; cursor: pointer; color: var(--text-primary);">
+              Include test parameters (required for jaspers_market template)
+            </label>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button id="btn-admin-cancel-test" type="button" class="btn btn-secondary">Cancel</button>
+          <button type="submit" class="btn btn-primary" style="background-color: var(--accent-blue); border-color: var(--accent-blue); color: white;">Send Test Message</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification Overlay -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- Supervisor Watermark -->
+  <div class="watermark">StampLoyal Supervisor Console</div>
+
+  <!-- Load JavaScript Code -->
+  <script src="js/admin.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rate Your Experience - StampLoyal</title>
+  
+  <!-- Font and Styles -->
+  <link rel="stylesheet" href="/css/styles.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  
+  <style>
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      background: radial-gradient(circle at top center, #18181b 0%, #09090b 100%);
+      padding: 1rem;
+    }
+    
+    .mobile-card {
+      width: 100%;
+      max-width: 440px;
+      background: rgba(24, 24, 27, 0.75);
+      border: 1px solid rgba(39, 39, 42, 0.6);
+      backdrop-filter: blur(20px);
+      border-radius: var(--radius-card);
+      padding: 2rem 1.5rem;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    /* Glow Effect decoration */
+    .mobile-card::before {
+      content: '';
+      position: absolute;
+      top: -50px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 150px;
+      height: 150px;
+      background: var(--accent-blue);
+      filter: blur(80px);
+      opacity: 0.15;
+      pointer-events: none;
+    }
+
+    .app-header {
+      text-align: center;
+      margin-bottom: 0.5rem;
+    }
+
+    .app-logo {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      font-size: 1.1rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: #fafafa;
+      text-transform: uppercase;
+      margin-bottom: 1rem;
+    }
+
+    .app-logo i {
+      color: var(--accent-blue);
+    }
+
+    .app-title {
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: #fafafa;
+      margin-bottom: 0.25rem;
+    }
+
+    .app-subtitle {
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+    }
+
+    /* Star rating styles */
+    .star-rating-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+      margin: 0.5rem 0;
+    }
+
+    .star-rating {
+      display: flex;
+      gap: 0.75rem;
+    }
+
+    .star-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 0;
+      transition: transform 0.15s ease;
+    }
+
+    .star-btn:hover {
+      transform: scale(1.15);
+    }
+
+    .star-btn:active {
+      transform: scale(0.95);
+    }
+
+    .star-btn svg {
+      width: 38px;
+      height: 38px;
+      stroke: var(--border-hover);
+      fill: transparent;
+      transition: fill 0.2s, stroke 0.2s;
+    }
+
+    .star-btn.active svg,
+    .star-btn.hover svg {
+      stroke: var(--accent-orange);
+      fill: var(--accent-orange);
+    }
+
+    .rating-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      letter-spacing: 0.05em;
+      min-height: 18px;
+    }
+
+    /* Selection tags grid */
+    .tags-section {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .section-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      letter-spacing: 0.05em;
+    }
+
+    .tags-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.75rem;
+    }
+
+    /* Tag on odd count full span check */
+    .tags-grid .tag-chip:last-child:nth-child(odd) {
+      grid-column: span 2;
+    }
+
+    .tag-chip {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-btn);
+      padding: 0.75rem;
+      text-align: center;
+      font-size: 0.875rem;
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      color: var(--text-secondary);
+      user-select: none;
+    }
+
+    .tag-chip:hover {
+      border-color: var(--border-hover);
+      background: var(--bg-card-hover);
+      color: var(--text-primary);
+    }
+
+    .tag-chip.selected {
+      background: rgba(59, 130, 246, 0.1);
+      border-color: var(--accent-blue);
+      color: #ffffff;
+      box-shadow: 0 0 12px rgba(59, 130, 246, 0.15);
+    }
+
+    /* Step Loading state */
+    .loading-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1.25rem;
+      padding: 3rem 1rem;
+      text-align: center;
+    }
+
+    .spinner {
+      width: 48px;
+      height: 48px;
+      border: 3px solid rgba(59, 130, 246, 0.1);
+      border-top-color: var(--accent-blue);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .loading-text {
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+    }
+
+    /* Step 2 Review result */
+    .review-box {
+      width: 100%;
+      min-height: 120px;
+      max-height: 180px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-btn);
+      color: var(--text-primary);
+      padding: 1rem;
+      font-size: 0.95rem;
+      line-height: 1.6;
+      resize: none;
+      font-family: inherit;
+      transition: border-color 0.2s;
+    }
+
+    .review-box:focus {
+      outline: none;
+      border-color: var(--border-hover);
+    }
+
+    .toast-container {
+      position: fixed;
+      bottom: 2rem;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 1000;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      pointer-events: none;
+      width: 90%;
+      max-width: 320px;
+    }
+
+    /* Progressive Disclosure & Gating styling */
+    .progressive-disclosure {
+      opacity: 0;
+      max-height: 0;
+      overflow: hidden;
+      transition: opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1), max-height 0.5s cubic-bezier(0.16, 1, 0.3, 1), transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+      transform: translateY(15px);
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .progressive-disclosure.show {
+      opacity: 1;
+      max-height: 500px;
+      transform: translateY(0);
+      margin-top: 1.5rem;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.08); }
+      100% { transform: scale(1); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="mobile-card">
+    <!-- Header -->
+    <div class="app-header">
+      <div class="app-logo">
+        <i data-lucide="award"></i> StampLoyal
+      </div>
+      <h1 class="app-title" id="merchant-name">Share Your Experience!</h1>
+      <p class="app-subtitle">Help us improve and spread the word!</p>
+    </div>
+
+    <!-- Step 1: Selection Form -->
+    <div id="step-1" class="step-container">
+      <div class="star-rating-container">
+        <div class="rating-label" id="rating-text">Rate your experience</div>
+        <div class="star-rating" id="star-rating-row">
+          <button type="button" class="star-btn" data-value="1"><i data-lucide="star"></i></button>
+          <button type="button" class="star-btn" data-value="2"><i data-lucide="star"></i></button>
+          <button type="button" class="star-btn" data-value="3"><i data-lucide="star"></i></button>
+          <button type="button" class="star-btn" data-value="4"><i data-lucide="star"></i></button>
+          <button type="button" class="star-btn" data-value="5"><i data-lucide="star"></i></button>
+        </div>
+      </div>
+
+      <!-- Gated & Progressive Disclosure Container -->
+      <div id="disclosure-container" class="progressive-disclosure">
+        <div class="tags-section">
+          <span class="section-label" id="disclosure-section-label">Select keywords:</span>
+          <div class="tags-grid" id="tags-container">
+            <!-- Dynamic tags populated in rate.js -->
+          </div>
+        </div>
+
+        <button id="generate-btn" class="btn btn-primary btn-full btn-large">
+          Generate AI Review <i data-lucide="sparkles"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Step Loading -->
+    <div id="step-loading" class="step-container hidden">
+      <div class="loading-container">
+        <div class="spinner"></div>
+        <div class="loading-text">Crafting an organic, personalized review with Gemini AI...</div>
+      </div>
+    </div>
+
+    <!-- Step feedback success (gated 1-3 stars) -->
+    <div id="step-feedback-success" class="step-container hidden">
+      <div class="loading-container">
+        <div style="background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.25); border-radius: 50%; width: 64px; height: 64px; display: flex; align-items: center; justify-content: center; margin-bottom: 1rem; animation: pulse 2s infinite;">
+          <i data-lucide="shield-check" style="width: 32px; height: 32px; color: var(--accent-green);"></i>
+        </div>
+        <h2 class="app-title" style="font-size: 1.25rem;">Feedback Received!</h2>
+        <p class="loading-text" style="margin-top: 0.5rem; line-height: 1.6;">Thank you for helping us improve! Your feedback has been logged securely and sent directly to the merchant's private inbox.</p>
+      </div>
+    </div>
+
+    <!-- Step 2: Result Action -->
+    <div id="step-2" class="step-container hidden">
+      <div class="tags-section">
+        <span class="section-label">Your Generated AI Review:</span>
+        <textarea id="review-output" class="review-box" placeholder="Your review will appear here..."></textarea>
+      </div>
+
+      <button id="copy-redirect-btn" class="btn btn-primary btn-full btn-large" style="margin-top: 1rem;">
+        Copy Review & Open Google <i data-lucide="rocket"></i>
+      </button>
+      
+      <button id="restart-btn" class="btn btn-secondary btn-full" style="margin-top: 0.5rem;">
+        <i data-lucide="arrow-left"></i> Edit tags and regenerate
+      </button>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- Interactivity Scripts -->
+  <script src="/js/rate.js"></script>
+</body>
+</html>
