@@ -23,7 +23,7 @@ const resend = new Resend(process.env.RESEND_API_KEY);
 // Resend email dispatcher
 async function sendPlatformEmail({ to, subject, html, text }) {
   console.log('[Email Service] Sending email via Resend API...');
-  const fromEmail = process.env.SENDER_EMAIL || 'StampLoyal <onboarding@resend.dev>';
+  const fromEmail = process.env.SENDER_EMAIL || 'noreply <onboarding@resend.dev>';
   const response = await resend.emails.send({
     from: fromEmail,
     to: to,
@@ -585,7 +585,7 @@ router.post('/reset-password', async (req, res) => {
 router.get('/test-email', async (req, res) => {
   try {
     console.log('[Test Email] Initiating Resend API test...');
-    const fromEmail = process.env.SENDER_EMAIL || 'StampLoyal <onboarding@resend.dev>';
+    const fromEmail = process.env.SENDER_EMAIL || 'noreply <onboarding@resend.dev>';
     const response = await resend.emails.send({
       from: fromEmail,
       to: process.env.GMAIL_USER || 'vanshr864@gmail.com',
