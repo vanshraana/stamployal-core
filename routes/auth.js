@@ -17,13 +17,18 @@ const supabase = require('../supabaseClient'); // service role — DB only
 
 const JWT_SECRET = process.env.JWT_SECRET || 'jwt_super_secret_stamployal_2026';
 
-// Gmail SMTP transporter — reused across all requests
+// Gmail SMTP transporter — upgraded for resilient cloud deployment (Render)
 const transporter = nodemailer.createTransport({
-  service: 'gmail',
+  host: 'smtp.gmail.com',
+  port: 465,
+  secure: true, // Use SSL
   auth: {
     user: process.env.GMAIL_USER,
     pass: process.env.GMAIL_APP_PASSWORD,
   },
+  tls: {
+    rejectUnauthorized: false // Avoid self-signed certificate/SSL handshake failures on cloud proxies
+  }
 });
 
 // OTP valid for 15 minutes
