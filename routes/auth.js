@@ -13,15 +13,19 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const crypto = require('crypto');
 const nodemailer = require('nodemailer');
+const { Resend } = require('resend');
 const supabase = require('../supabaseClient'); // service role — DB only
 
 const JWT_SECRET = process.env.JWT_SECRET || 'jwt_super_secret_stamployal_2026';
 
-// Gmail SMTP transporter — upgraded for resilient cloud deployment (Render)
+// Resend SDK setup (if key is set in environment parameters)
+const resend = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KEY) : null;
+
+// Gmail SMTP transporter — switched to port 587 (STARTTLS) and forced IPv4 for resilient cloud deployment (Render)
 const transporter = nodemailer.createTransport({
   host: 'smtp.gmail.com',
-  port: 465,
-  secure: true, // Use SSL
+  port: 587,
+  secure: false, // Use STARTTLS on port 587
   family: 4, // Force IPv4 to prevent ENETUNREACH errors due to Render's lack of IPv6 outbound routing
   auth: {
     user: process.env.GMAIL_USER,
@@ -31,6 +35,40 @@ const transporter = nodemailer.createTransport({
     rejectUnauthorized: false // Avoid self-signed certificate/SSL handshake failures on cloud proxies
   }
 });
+
+// Resend / Gmail SMTP hybrid dispatcher
+async function sendPlatformEmail({ to, subject, html, text }) {
+  if (resend) {
+    try {
+      console.log('[Email Service] Attempting to send via Resend HTTP API...');
+      const response = await resend.emails.send({
+        from: 'StampLoyal <onboarding@resend.dev>',
+        to: to,
+        subject: subject,
+        html: html || text,
+      });
+      if (response.error) {
+        throw new Error(response.error.message);
+      }
+      console.log('[Email Service] Email sent successfully via Resend API. ID:', response.data?.id);
+      return { success: true, service: 'resend', id: response.data?.id };
+    } catch (resendErr) {
+      console.error('[Email Service] Resend API failed, falling back to Gmail SMTP:', resendErr.message);
+    }
+  }
+
+  // Fallback to Gmail SMTP on Port 587
+  console.log('[Email Service] Attempting to send via Gmail SMTP...');
+  const info = await transporter.sendMail({
+    from: `"StampLoyal" <${process.env.GMAIL_USER}>`,
+    to: to,
+    subject: subject,
+    text: text,
+    html: html
+  });
+  console.log('[Email Service] Email sent successfully via Gmail SMTP. ID:', info.messageId);
+  return { success: true, service: 'gmail', id: info.messageId };
+}
 
 // OTP valid for 15 minutes
 const OTP_EXPIRY_MINUTES = 15;
@@ -48,8 +86,7 @@ function generateOtp() {
 }
 
 async function sendOtpEmail(email, otp, shopName) {
-  await transporter.sendMail({
-    from: `"StampLoyal" <${process.env.GMAIL_USER}>`,
+  await sendPlatformEmail({
     to: email,
     subject: `${otp} is your StampLoyal verification code`,
     html: `
@@ -415,8 +452,7 @@ router.post('/forgot-password', async (req, res) => {
 
     // 4. Send email
     // Send recovery email in background to eliminate latency and UI lag
-    transporter.sendMail({
-      from: `"StampLoyal" <${process.env.GMAIL_USER}>`,
+    sendPlatformEmail({
       to: cleanEmail,
       subject: `${otp} is your StampLoyal password recovery code`,
       html: `
@@ -578,40 +614,71 @@ router.post('/reset-password', async (req, res) => {
   }
 });
 
-// Test endpoint to debug Gmail SMTP on Render
+// Test endpoint to debug Resend API and Gmail SMTP on Render
 router.get('/test-email', async (req, res) => {
-  try {
-    console.log('[Test Email] Initiating Gmail SMTP connection verification...');
-    
-    // Verify connection configuration
-    await transporter.verify();
-    console.log('[Test Email] Transporter verified successfully.');
+  const reports = {};
+  
+  // Test 1: Resend HTTP API
+  if (resend) {
+    try {
+      console.log('[Test Email] Initiating Resend API test...');
+      const response = await resend.emails.send({
+        from: 'StampLoyal <onboarding@resend.dev>',
+        to: process.env.GMAIL_USER,
+        subject: "StampLoyal Resend API Test",
+        html: "<h3>Resend API Test</h3><p>If you received this, Resend HTTP API is working perfectly!</p>"
+      });
+      if (response.error) {
+        throw new Error(response.error.message);
+      }
+      reports.resend = {
+        success: true,
+        message: "Resend email sent successfully!",
+        id: response.data?.id
+      };
+    } catch (err) {
+      reports.resend = {
+        success: false,
+        error: err.message
+      };
+    }
+  } else {
+    reports.resend = {
+      success: false,
+      message: "RESEND_API_KEY environment variable is not defined."
+    };
+  }
 
-    // Send a test mail
+  // Test 2: Gmail SMTP on Port 587
+  try {
+    console.log('[Test Email] Initiating Gmail SMTP (Port 587) verification...');
+    await transporter.verify();
+    
     const info = await transporter.sendMail({
       from: `"StampLoyal Debugger" <${process.env.GMAIL_USER}>`,
       to: process.env.GMAIL_USER,
-      subject: "StampLoyal SMTP Connection Test",
-      text: "If you received this, Gmail SMTP is working properly from your Render container!",
-      html: "<h3>StampLoyal SMTP Connection Test</h3><p>If you received this, Gmail SMTP is working properly from your Render container!</p>"
+      subject: "StampLoyal Gmail SMTP Test (Port 587)",
+      html: "<h3>Gmail SMTP Test</h3><p>If you received this, Gmail SMTP on Port 587 is working perfectly!</p>"
     });
-
-    console.log('[Test Email] Mail sent successfully:', info.messageId);
-    res.json({ 
-      success: true, 
-      message: "Transporter verified and test email sent successfully!",
-      messageId: info.messageId 
-    });
+    
+    reports.gmail_smtp = {
+      success: true,
+      message: "Gmail SMTP email sent successfully!",
+      messageId: info.messageId
+    };
   } catch (err) {
-    console.error('[Test Email Failed]:', err);
-    res.status(500).json({ 
-      success: false, 
-      message: "SMTP Connection or Send Mail failed", 
+    reports.gmail_smtp = {
+      success: false,
       error: err.message,
       code: err.code,
       command: err.command
-    });
+    };
   }
+
+  res.json({
+    message: "Email routing test results compiled.",
+    reports
+  });
 });
 
 module.exports = router;
