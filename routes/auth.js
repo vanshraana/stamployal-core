@@ -577,4 +577,40 @@ router.post('/reset-password', async (req, res) => {
   }
 });
 
+// Test endpoint to debug Gmail SMTP on Render
+router.get('/test-email', async (req, res) => {
+  try {
+    console.log('[Test Email] Initiating Gmail SMTP connection verification...');
+    
+    // Verify connection configuration
+    await transporter.verify();
+    console.log('[Test Email] Transporter verified successfully.');
+
+    // Send a test mail
+    const info = await transporter.sendMail({
+      from: `"StampLoyal Debugger" <${process.env.GMAIL_USER}>`,
+      to: process.env.GMAIL_USER,
+      subject: "StampLoyal SMTP Connection Test",
+      text: "If you received this, Gmail SMTP is working properly from your Render container!",
+      html: "<h3>StampLoyal SMTP Connection Test</h3><p>If you received this, Gmail SMTP is working properly from your Render container!</p>"
+    });
+
+    console.log('[Test Email] Mail sent successfully:', info.messageId);
+    res.json({ 
+      success: true, 
+      message: "Transporter verified and test email sent successfully!",
+      messageId: info.messageId 
+    });
+  } catch (err) {
+    console.error('[Test Email Failed]:', err);
+    res.status(500).json({ 
+      success: false, 
+      message: "SMTP Connection or Send Mail failed", 
+      error: err.message,
+      code: err.code,
+      command: err.command
+    });
+  }
+});
+
 module.exports = router;
