@@ -22,6 +22,7 @@ const transporter = nodemailer.createTransport({
   host: 'smtp.gmail.com',
   port: 465,
   secure: true, // Use SSL
+  family: 4, // Force IPv4 to prevent ENETUNREACH errors due to Render's lack of IPv6 outbound routing
   auth: {
     user: process.env.GMAIL_USER,
     pass: process.env.GMAIL_APP_PASSWORD,
