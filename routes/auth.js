@@ -41,8 +41,9 @@ async function sendPlatformEmail({ to, subject, html, text }) {
   if (resend) {
     try {
       console.log('[Email Service] Attempting to send via Resend HTTP API...');
+      const fromEmail = process.env.SENDER_EMAIL || 'StampLoyal <onboarding@resend.dev>';
       const response = await resend.emails.send({
-        from: 'StampLoyal <onboarding@resend.dev>',
+        from: fromEmail,
         to: to,
         subject: subject,
         html: html || text,
@@ -622,8 +623,9 @@ router.get('/test-email', async (req, res) => {
   if (resend) {
     try {
       console.log('[Test Email] Initiating Resend API test...');
+      const fromEmail = process.env.SENDER_EMAIL || 'StampLoyal <onboarding@resend.dev>';
       const response = await resend.emails.send({
-        from: 'StampLoyal <onboarding@resend.dev>',
+        from: fromEmail,
         to: process.env.GMAIL_USER,
         subject: "StampLoyal Resend API Test",
         html: "<h3>Resend API Test</h3><p>If you received this, Resend HTTP API is working perfectly!</p>"
