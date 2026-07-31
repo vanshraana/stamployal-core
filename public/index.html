@@ -3,8 +3,40 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>StampLoyal - Merchant Portal</title>
-  <meta name="description" content="Digital stamp loyalty card program. Create merchant account, issue stamps, and reward customers.">
+  <title>Digital Stamp Card Loyalty Platform | StampLoyal</title>
+  <meta name="description" content="Boost repeat sales with StampLoyal's digital stamp card loyalty program. Create a B2B merchant account to issue digital stamps, track visits, and reward customers.">
+  
+  <!-- Structured Data: WebApplication & LoyaltyProgram -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "@id": "https://stamployal.in/#webapp",
+        "name": "StampLoyal",
+        "url": "https://stamployal.in",
+        "description": "Digital stamp card loyalty platform for B2B merchants to increase customer retention.",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "All",
+        "browserRequirements": "Requires HTML5 compatible browser",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "INR"
+        }
+      },
+      {
+        "@type": "LoyaltyProgram",
+        "@id": "https://stamployal.in/#loyalty",
+        "name": "StampLoyal Rewards Program",
+        "description": "Customizable B2B digital stamp loyalty cards that reward customers for recurring visits.",
+        "programName": "StampLoyal Stamps & Rewards"
+      }
+    ]
+  }
+  </script>
+  
   <link rel="stylesheet" href="css/styles.css">
   <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>

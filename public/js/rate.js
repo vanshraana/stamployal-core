@@ -93,8 +93,38 @@
       if (res.ok) {
         const shop = await res.json();
         merchantNameEl.textContent = shop.name;
-        document.title = `Rate ${shop.name} - StampLoyal`;
+        document.title = `Rate ${shop.name} | StampLoyal`;
         googleReviewLink = shop.google_review_link || '';
+
+        // Inject dynamic LocalBusiness and LoyaltyProgram schemas for search engines
+        const schema = {
+          "@context": "https://schema.org",
+          "@graph": [
+            {
+              "@type": "LocalBusiness",
+              "@id": `${window.location.origin}/rate.html?merchant_id=${merchantId}#localbusiness`,
+              "name": shop.name,
+              "url": googleReviewLink || window.location.href,
+              "image": `${window.location.origin}/logo.svg`
+            },
+            {
+              "@type": "LoyaltyProgram",
+              "@id": `${window.location.origin}/rate.html?merchant_id=${merchantId}#loyalty`,
+              "name": `${shop.name} Stamp Rewards Program`,
+              "description": `Earn stamps and redeem rewards at ${shop.name} via StampLoyal.`,
+              "programName": `${shop.name} Loyalty Program`
+            }
+          ]
+        };
+
+        let script = document.getElementById('dynamic-ld-json');
+        if (!script) {
+          script = document.createElement('script');
+          script.id = 'dynamic-ld-json';
+          script.type = 'application/ld+json';
+          document.head.appendChild(script);
+        }
+        script.text = JSON.stringify(schema);
       } else {
         showToast('Business details could not be loaded.', 'error');
       }
