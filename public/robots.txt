@@ -1,0 +1,13 @@
+# https://www.robotstxt.org/robotstxt.html
+User-agent: *
+Allow: /
+
+# Disallow private and administrative portals
+Disallow: /admin
+Disallow: /dashboard
+
+# Disallow dynamic/parameterized rating page from crawler indexing to avoid thin content issues
+Disallow: /rate.html
+
+# Link to the XML sitemap
+Sitemap: https://stamployal.in/sitemap.xml
