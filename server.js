@@ -57,15 +57,11 @@ seedAdmin();
 // Bind API Routes
 app.use('/api/auth', require('./routes/auth'));
 app.use('/api/auth/admin', require('./routes/adminAuth'));
-app.use('/api/stamps', require('./routes/stamps'));
-app.use('/api/customers', require('./routes/customers'));
+app.use('/api/reviews', require('./routes/reviews'));
 app.use('/api/settings', require('./routes/settings'));
 app.use('/api/admin', require('./routes/admin'));
-app.use('/api/whatsapp', require('./routes/whatsapp'));
-app.use('/api/analytics', require('./routes/analytics'));
-app.use('/api/public', require('./routes/public'));
 
-// Route explicitly to portals
+// Route explicitly to portals & public review widget
 app.get('/admin', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'admin.html'));
 });
@@ -74,17 +70,18 @@ app.get('/dashboard', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'dashboard.html'));
 });
 
+app.get('/review', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'review.html'));
+});
+
 // Route everything else to the index.html for SPA login
 app.get('*', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 
-const { initScheduler } = require('./cronScheduler');
-initScheduler();
-
-const PORT = process.env.PORT || 3000;
+const PORT = process.env.PORT || 3001;
 app.listen(PORT, () => {
-  console.log(`StampLoyal server running on port ${PORT}`);
+  console.log(`StampLoyal AI Review Platform running on port ${PORT}`);
 });
 
 module.exports = app;

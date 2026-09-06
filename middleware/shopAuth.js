@@ -19,7 +19,7 @@ module.exports = async (req, res, next) => {
     // Verify shop status and existence in database
     const { data: shop, error } = await supabase
       .from('shops')
-      .select('id, name, email, subscription_status, reward_threshold, reward_description, is_active')
+      .select('id, name, email, category, google_place_id, subscription_status, is_active')
       .eq('id', decoded.shopId)
       .maybeSingle();
 

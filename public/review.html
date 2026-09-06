@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Leave a Review</title>
+  <meta name="description" content="Share your feedback and generate a quick Hinglish review on Google.">
+  <link rel="stylesheet" href="css/styles.css">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+
+  <div class="review-page-container">
+
+    <!-- Loading State -->
+    <div id="review-loading-state" class="card" style="text-align: center; padding: 4rem 2rem;">
+      <i data-lucide="loader" class="animate-spin" style="width: 32px; height: 32px; color: var(--accent-gold); margin-bottom: 1rem;"></i>
+      <p style="color: var(--text-secondary); font-size: 0.9rem;">Loading business review page...</p>
+    </div>
+
+    <!-- Error State -->
+    <div id="review-error-card" class="card hidden" style="text-align: center; padding: 3rem 2rem; border-color: rgba(248, 113, 113, 0.3);">
+      <div style="width: 48px; height: 48px; border-radius: 50%; background-color: rgba(248, 113, 113, 0.1); color: var(--accent-red); display: inline-flex; align-items: center; justify-content: center; margin-bottom: 1rem;">
+        <i data-lucide="alert-triangle" style="width: 24px; height: 24px;"></i>
+      </div>
+      <h3 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 0.5rem;">Page Unavailable</h3>
+      <p id="error-message" style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 1.5rem;">Business review page not found.</p>
+      <a href="/" class="btn btn-secondary">Go to Home</a>
+    </div>
+
+    <!-- Main Interactive Review Card -->
+    <div id="review-main-card" class="review-hero-card hidden">
+      <div id="review-shop-category" class="shop-category-badge">
+        <i data-lucide="store" style="width: 14px; height: 14px;"></i> Business
+      </div>
+      
+      <h1 id="review-shop-name" style="font-size: 1.75rem; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 0.25rem;">
+        Business Name
+      </h1>
+      <p style="color: var(--text-secondary); font-size: 0.9rem;">How was your experience with us?</p>
+
+      <!-- Step 1: Star Rating (Default 0 Stars selected) -->
+      <div class="star-rating-wrapper">
+        <button class="star-btn" data-rating="1">☆</button>
+        <button class="star-btn" data-rating="2">☆</button>
+        <button class="star-btn" data-rating="3">☆</button>
+        <button class="star-btn" data-rating="4">☆</button>
+        <button class="star-btn" data-rating="5">☆</button>
+      </div>
+      <p id="rating-prompt-text" class="rating-prompt-text">Tap stars above to rate your experience</p>
+
+      <!-- Step 2: Category Suggestion Chips (Hidden until rating selected) -->
+      <div id="chips-section" class="hidden" style="text-align: left; margin-bottom: 1rem;">
+        <p class="chip-section-title">What did you like the most?</p>
+        <div id="chips-container" class="chips-container">
+          <!-- Dynamic category chips inserted here -->
+        </div>
+      </div>
+
+      <!-- Step 3: Generate Button (Hidden until 4-5 Stars selected) -->
+      <button id="btn-generate-review" class="btn btn-primary btn-full btn-large hidden" style="margin-bottom: 1rem;">
+        <i data-lucide="sparkles" style="width: 18px; height: 18px;"></i> Generate AI Review (Hinglish)
+      </button>
+
+      <!-- Hinglish Review Result Output -->
+      <div id="review-result-section" class="hidden">
+        <div class="hinglish-review-card">
+          <span class="hinglish-tag-pill">✨ Hinglish AI Generated Review</span>
+          <p id="hinglish-review-text" class="hinglish-text">
+            "Bohot hi mast experience tha! Food and ambience ekdam top class hai. Highly recommended!"
+          </p>
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 0.75rem;">
+            <a id="btn-regenerate" class="regenerate-link">
+              <i data-lucide="rotate-cw" style="width: 12px; height: 12px;"></i> Regenerate another variation
+            </a>
+          </div>
+        </div>
+
+        <!-- Step 4: 1-Click Copy & Google Review Post -->
+        <button id="btn-post-google" class="btn btn-google btn-full btn-large">
+          <svg style="width: 18px; height: 18px;" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12.48 10.92v3.28h7.84c-.24 1.84-.853 3.187-1.787 4.133-1.147 1.147-2.933 2.4-6.053 2.4-4.827 0-8.6-3.893-8.6-8.72s3.773-8.72 8.6-8.72c2.6 0 4.507 1.027 5.907 2.347l2.307-2.307C18.747 1.44 15.907 0 12.48 0 5.867 0 .307 5.387.307 12s5.56 12 12.173 12c3.573 0 6.267-1.173 8.373-3.36 2.16-2.16 2.84-5.213 2.84-7.667 0-.76-.053-1.467-.173-2.053H12.48z"/>
+          </svg> 
+          Copy Review & Post on Google
+        </button>
+      </div>
+
+      <!-- Private Feedback Section for Low Rating (1-3 Stars) -->
+      <div id="feedback-section" class="hidden" style="text-align: left; margin-top: 1rem;">
+        <div class="card" style="background-color: var(--bg-surface); border-color: rgba(251, 146, 60, 0.3);">
+          <h4 style="font-size: 0.95rem; font-weight: 600; color: var(--accent-orange); margin-bottom: 0.5rem;">
+            Feedback for Management
+          </h4>
+          <p style="font-size: 0.825rem; color: var(--text-secondary); margin-bottom: 1rem;">
+            We are sorry to hear that! Please let us know how we can improve. Your message goes directly to the business owner privately.
+          </p>
+          <div class="form-group">
+            <textarea id="private-feedback-text" rows="3" placeholder="Tell us what went wrong..."></textarea>
+          </div>
+          <button id="btn-submit-feedback" class="btn btn-secondary btn-full">
+            Submit Private Feedback
+          </button>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- Toast system -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- Watermark -->
+  <div class="watermark">Powered by StampLoyal AI</div>
+
+  <script>
+    window.showToast = function(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = `toast ${type}`;
+      
+      let icon = 'info';
+      if (type === 'success') icon = 'check-circle';
+      if (type === 'error') icon = 'alert-triangle';
+
+      toast.innerHTML = `<i data-lucide="${icon}"></i> <span>${message}</span>`;
+      container.appendChild(toast);
+      if (window.lucide) lucide.createIcons();
+
+      setTimeout(() => {
+        toast.style.animation = 'toastIn 0.3s reverse forwards';
+        setTimeout(() => toast.remove(), 300);
+      }, 3500);
+    };
+
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) lucide.createIcons();
+    });
+  </script>
+  <script src="js/reviewCustomer.js"></script>
+</body>
+</html>

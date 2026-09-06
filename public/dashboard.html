@@ -3,15 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>StampLoyal - Dashboard</title>
+  <title>StampLoyal - AI Review Dashboard</title>
   <link rel="stylesheet" href="css/styles.css">
   <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
-  <script>
-    // Immediately load theme from localStorage to avoid flashing
-    const savedTheme = localStorage.getItem('app_theme') || 'dark';
-    document.documentElement.setAttribute('data-theme', savedTheme);
-  </script>
 </head>
 <body>
 
@@ -19,31 +14,16 @@
   <header class="app-header">
     <div class="container header-container">
       <div class="header-left">
-        <div class="shop-logo-box">
-          <i data-lucide="store" class="header-logo-icon"></i>
-        </div>
-        <div class="shop-details">
-          <h2 id="header-shop-name" class="shop-title">Loading Shop...</h2>
-          <span id="header-shop-email" class="shop-email">owner@shop.com</span>
+        <div class="logo-box">S</div>
+        <div>
+          <h2 id="header-shop-name" class="logo-text">Loading Shop...</h2>
+          <p id="header-shop-email" style="font-size: 0.75rem; color: var(--text-secondary); margin-top: -0.125rem;">owner@shop.com</p>
         </div>
       </div>
       <div class="header-right">
         <div class="status-indicator">
           <span class="status-dot"></span>
-          <span>Online</span>
-        </div>
-        <div class="theme-selector-container">
-          <button id="btn-theme-toggle" class="btn btn-secondary" style="padding: 0.5rem 0.875rem;">
-            <i data-lucide="palette" style="width: 14px; height: 14px;"></i> Theme
-          </button>
-          <div id="theme-dropdown" class="theme-dropdown hidden">
-            <div class="theme-option" data-theme="dark">
-              <span class="theme-dot" style="background-color: #111111; border: 1px solid #333;"></span> Dark
-            </div>
-            <div class="theme-option" data-theme="light">
-              <span class="theme-dot" style="background-color: #ffffff; border: 1px solid #ccc;"></span> Light
-            </div>
-          </div>
+          <span>System Active</span>
         </div>
         <button id="btn-logout" class="btn btn-secondary" style="padding: 0.5rem 0.875rem;">
           <i data-lucide="log-out" style="width: 14px; height: 14px;"></i> Logout
@@ -55,17 +35,14 @@
   <!-- Navigation Tab Bar -->
   <nav class="dashboard-nav">
     <div class="container nav-container">
-      <button class="tab-btn active" data-tab="terminal">
-        <i data-lucide="monitor" style="width: 16px; height: 16px;"></i> Terminal
+      <button class="tab-btn active" data-tab="review-link">
+        <i data-lucide="qr-code" style="width: 16px; height: 16px;"></i> Review Link & QR
       </button>
-      <button class="tab-btn" data-tab="customers">
-        <i data-lucide="users" style="width: 16px; height: 16px;"></i> Customers
-      </button>
-      <button class="tab-btn" data-tab="activity">
-        <i data-lucide="activity" style="width: 16px; height: 16px;"></i> Activity Log
+      <button class="tab-btn" data-tab="reviews">
+        <i data-lucide="star" style="width: 16px; height: 16px;"></i> Customer Reviews
       </button>
       <button class="tab-btn" data-tab="analytics">
-        <i data-lucide="line-chart" style="width: 16px; height: 16px;"></i> Analytics
+        <i data-lucide="bar-chart-3" style="width: 16px; height: 16px;"></i> Analytics
       </button>
       <button class="tab-btn" data-tab="settings">
         <i data-lucide="settings" style="width: 16px; height: 16px;"></i> Settings
@@ -77,96 +54,103 @@
   <main class="main-content">
     <div class="container">
 
-      <!-- VIEW 1: TERMINAL (DEFAULT) -->
-      <div id="view-terminal" class="tab-view">
-        <div class="terminal-layout">
-          <!-- Left Input Form -->
-          <div class="issue-section card">
-            <h3 class="terminal-title">Issue Stamps</h3>
-            
-            <div class="form-group" style="position: relative;">
-              <label for="phone-input" style="font-size: 0.85rem; font-weight: 600; letter-spacing: 0.02em;">Customer Phone Number</label>
-              <input type="tel" id="phone-input" placeholder="00000 00000" autocomplete="off" style="font-size: 1.5rem; text-align: center; letter-spacing: 0.1em; padding: 0.875rem 1rem;" maxlength="11">
-              <div id="phone-suggestions" class="suggestions-container hidden"></div>
-            </div>
+      <!-- VIEW 1: REVIEW LINK & QR CODE (DEFAULT) -->
+      <div id="view-review-link" class="tab-view">
+        <div class="form-row" style="grid-template-columns: 1.2fr 1fr; gap: 1.5rem; align-items: start;">
+          
+          <!-- Left side: Review Link & QR Code -->
+          <div class="card">
+            <h3 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 0.5rem;">Public AI Review Link & QR Code</h3>
+            <p style="color: var(--text-secondary); font-size: 0.875rem; margin-bottom: 1.5rem;">
+              Share this link or print your QR code on tables, billing counters, or receipts so customers can generate Hinglish reviews in 1-click.
+            </p>
 
-            <div class="form-group">
-              <label for="name-input">Customer Name <span style="text-transform: none; opacity: 0.5;">(Optional)</span></label>
-              <input type="text" id="name-input" placeholder="e.g. Rohit K." autocomplete="off">
-            </div>
-
-            <button id="btn-add-stamp" class="btn btn-primary btn-full btn-large">
-              <i data-lucide="plus" style="width: 18px; height: 18px;"></i> Add Stamp
-            </button>
-          </div>
-
-          <!-- Right Display Details -->
-          <div class="customer-display-wrapper">
-            <!-- Instruction/Empty Card -->
-            <div id="instruction-card" class="card empty-state">
-              <div class="empty-icon">
-                <i data-lucide="search" style="width: 22px; height: 22px;"></i>
-              </div>
-              <h4>Enter phone number</h4>
-              <p>Type in a 10-digit customer phone number to load their profile, view stamps, or redeem rewards.</p>
-            </div>
-
-            <!-- Customer Data Card -->
-            <div id="customer-panel" class="card hidden">
-              <div class="customer-card-header">
-                <div class="customer-info">
-                  <h3 id="cust-display-name">New Customer</h3>
-                  <p id="cust-display-phone" class="phone">00000 00000</p>
-                </div>
-                <span class="badge badge-blue">Member</span>
-              </div>
-
-              <!-- Stamp Indicators Grid -->
-              <div class="stamps-visualization">
-                <div class="stamps-header">
-                  <span>Loyalty Progress</span>
-                  <span id="stamp-ratio" class="ratio">0/5</span>
-                </div>
-                <div id="stamps-grid" class="stamps-grid">
-                  <!-- JS inserts dots -->
-                </div>
-              </div>
-
-              <div class="customer-stats">
-                <span>Total Rewards Claimed: <strong id="total-redemptions">0</strong></span>
-              </div>
-
-              <!-- Reward Claim banner -->
-              <div id="reward-banner" class="reward-banner hidden">
-                <div class="reward-icon-container">
-                  <i data-lucide="gift" class="reward-glow-icon"></i>
-                </div>
-                <h3 class="reward-headline"><span id="reward-customer-name">Customer</span> is ready to redeem! 🎉🎁</h3>
-                <p id="reward-banner-description" class="reward-subtext">Free item on us!</p>
-                <button id="btn-redeem" class="btn btn-success btn-full btn-large" style="background-color: var(--accent-green); color: #ffffff;">
-                  <i data-lucide="gift" style="width: 18px; height: 18px;"></i> Redeem & Reset
+            <div class="form-group" style="margin-bottom: 1.5rem;">
+              <label>Your Customer Review Link</label>
+              <div class="review-link-display">
+                <input type="text" id="dash-review-link" class="review-link-input" readonly value="Loading link...">
+                <button id="btn-copy-review-link" class="btn btn-secondary" style="padding: 0.4rem 0.75rem; white-space: nowrap;">
+                  <i data-lucide="copy" style="width: 14px; height: 14px;"></i> Copy
                 </button>
               </div>
             </div>
+
+            <div style="display: flex; gap: 1rem; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap;">
+              <a id="btn-open-preview" target="_blank" class="btn btn-primary">
+                <i data-lucide="external-link" style="width: 16px; height: 16px;"></i> Open Live Review Page
+              </a>
+              <a id="btn-download-qr" target="_blank" download="stamp_loyal_qr.png" class="btn btn-secondary">
+                <i data-lucide="download" style="width: 16px; height: 16px;"></i> Download QR Image
+              </a>
+            </div>
+
+            <!-- QR Display Box -->
+            <div style="text-align: center; border-top: 1px solid var(--border); padding-top: 1.5rem;">
+              <p style="font-size: 0.75rem; font-weight: 600; text-transform: uppercase; color: var(--text-secondary); margin-bottom: 1rem;">
+                Table / Standee Printable QR Code
+              </p>
+              <div class="qr-code-box">
+                <img id="dash-qr-code-img" src="" alt="Customer Review QR Code" style="width: 180px; height: 180px; display: block;">
+              </div>
+            </div>
+
           </div>
+
+          <!-- Right side: How it Works & Overview -->
+          <div class="card">
+            <h3 style="font-size: 1.1rem; font-weight: 600; margin-bottom: 1.25rem;">How the AI Review Flow Works</h3>
+            
+            <div style="display: flex; flex-direction: column; gap: 1.25rem; font-size: 0.9rem;">
+              <div style="display: flex; gap: 0.875rem;">
+                <div style="width: 28px; height: 28px; border-radius: 50%; background-color: rgba(74, 144, 217, 0.15); color: var(--accent-blue); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.85rem; flex-shrink: 0;">1</div>
+                <div>
+                  <strong style="color: var(--text-primary);">Customer Scans QR / Opens Link</strong>
+                  <p style="color: var(--text-secondary); font-size: 0.825rem; margin-top: 0.125rem;">Lands on your custom mobile review page.</p>
+                </div>
+              </div>
+
+              <div style="display: flex; gap: 0.875rem;">
+                <div style="width: 28px; height: 28px; border-radius: 50%; background-color: rgba(74, 144, 217, 0.15); color: var(--accent-blue); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.85rem; flex-shrink: 0;">2</div>
+                <div>
+                  <strong style="color: var(--text-primary);">Selects Category Suggestion Chips</strong>
+                  <p style="color: var(--text-secondary); font-size: 0.825rem; margin-top: 0.125rem;">Chooses quick tags tailored to your business type (e.g. food quality, ambience, cleanliness).</p>
+                </div>
+              </div>
+
+              <div style="display: flex; gap: 0.875rem;">
+                <div style="width: 28px; height: 28px; border-radius: 50%; background-color: rgba(234, 179, 8, 0.15); color: var(--accent-gold); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.85rem; flex-shrink: 0;">3</div>
+                <div>
+                  <strong style="color: var(--text-primary);">Generates Hinglish Review</strong>
+                  <p style="color: var(--text-secondary); font-size: 0.825rem; margin-top: 0.125rem;">AI crafts an authentic Hindi + English review tailored to their selections.</p>
+                </div>
+              </div>
+
+              <div style="display: flex; gap: 0.875rem;">
+                <div style="width: 28px; height: 28px; border-radius: 50%; background-color: rgba(34, 197, 94, 0.15); color: var(--accent-green); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.85rem; flex-shrink: 0;">4</div>
+                <div>
+                  <strong style="color: var(--text-primary);">1-Click Post on Google Reviews</strong>
+                  <p style="color: var(--text-secondary); font-size: 0.825rem; margin-top: 0.125rem;">Copies review text to clipboard and opens your Google Place ID review page.</p>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
         </div>
       </div>
 
-      <!-- VIEW 2: CUSTOMERS -->
-      <div id="view-customers" class="tab-view hidden">
+      <!-- VIEW 2: REVIEWS & FEEDBACKS -->
+      <div id="view-reviews" class="tab-view hidden">
         <div class="view-header">
           <div class="view-title-area">
-            <h2>Customers</h2>
-            <p id="customers-count-label" class="view-subtitle">0 total</p>
+            <h2>Customer Reviews & Feedbacks</h2>
+            <p id="reviews-count-label" class="view-subtitle">0 total</p>
           </div>
-          <div style="display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap;">
-            <button id="btn-export-csv" class="btn btn-secondary">
-              <i data-lucide="download" style="width: 16px; height: 16px;"></i> Export CSV
-            </button>
-            <div class="search-bar">
-              <i data-lucide="search" class="search-icon-inside" style="width: 16px; height: 16px;"></i>
-              <input type="text" id="customers-search" placeholder="Search by name or phone">
-            </div>
+          <div class="filter-pills">
+            <button class="pill-btn rating-filter-pill active" data-rating="">All</button>
+            <button class="pill-btn rating-filter-pill" data-rating="5">5 Stars</button>
+            <button class="pill-btn rating-filter-pill" data-rating="4">4 Stars</button>
+            <button class="pill-btn rating-filter-pill" data-rating="3">1-3 Stars</button>
           </div>
         </div>
 
@@ -174,133 +158,44 @@
           <table class="data-table">
             <thead>
               <tr>
-                <th>Customer</th>
-                <th>Phone</th>
-                <th>Stamps</th>
-                <th>Redemptions</th>
-                <th>Last Visit</th>
+                <th>Rating</th>
+                <th>Selected Chips</th>
+                <th>Hinglish Review / Feedback Text</th>
+                <th>Status</th>
+                <th>Date</th>
               </tr>
             </thead>
-            <tbody id="customers-table-body">
+            <tbody id="reviews-table-body">
               <!-- JS populates rows -->
             </tbody>
           </table>
         </div>
       </div>
 
-      <!-- VIEW 3: ACTIVITY LOG -->
-      <div id="view-activity" class="tab-view hidden">
-        <div class="view-header">
-          <div class="view-title-area">
-            <h2>Activity Log</h2>
-            <p id="activity-count-label" class="view-subtitle">0 events</p>
-          </div>
-          <div class="filter-pills">
-            <button class="pill-btn active" data-filter="all">All</button>
-            <button class="pill-btn" data-filter="stamp_added">Stamps</button>
-            <button class="pill-btn" data-filter="reward_redeemed">Redemptions</button>
-            <button class="pill-btn" data-filter="stamp_undone">Undone</button>
-          </div>
-        </div>
-
-        <div class="card" style="padding: 0.5rem 1.5rem;">
-          <ul id="activity-full-list" class="activity-list">
-            <!-- JS inserts logs -->
-          </ul>
-        </div>
-      </div>
-
-      <!-- VIEW 5: ANALYTICS -->
+      <!-- VIEW 3: ANALYTICS -->
       <div id="view-analytics" class="tab-view hidden">
         <div class="view-header">
           <div class="view-title-area">
-            <h2>Analytics & Retention</h2>
-            <p class="view-subtitle">Click on any metric card to expand detailed graphs and tables below.</p>
+            <h2>Review Analytics</h2>
+            <p class="view-subtitle">Insights into customer ratings and top selected features</p>
           </div>
         </div>
 
-        <div class="stats-grid" style="margin-bottom: 2rem;">
-          <!-- Card 1: Total Stamps Issued -->
-          <div class="card stat-card interactive-card" id="card-analytics-stamps" style="cursor: pointer; transition: transform 0.15s ease, border-color 0.15s ease;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
-              <p class="stat-label" style="margin-bottom: 0; font-size: 0.85rem; font-weight: 600;">Total Stamps Issued</p>
-              <span style="font-size: 1.2rem; line-height: 1;">🎫</span>
-            </div>
-            <h3 id="analytics-stamps-issued" class="stat-value" style="font-size: 2rem; font-weight: 800; color: #ffffff; margin: 0 0 0.5rem 0;">0</h3>
-            <p style="font-size: 0.75rem; color: var(--text-secondary); margin: 0;">Click to view 30-day timeline ↗</p>
-          </div>
-
-          <!-- Card 2: Rewards Redeemed -->
-          <div class="card stat-card interactive-card" id="card-analytics-rewards" style="cursor: pointer; transition: transform 0.15s ease, border-color 0.15s ease;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
-              <p class="stat-label" style="margin-bottom: 0; font-size: 0.85rem; font-weight: 600;">Rewards Redeemed</p>
-              <span style="font-size: 1.2rem; line-height: 1;">🎁</span>
-            </div>
-            <h3 id="analytics-rewards-redeemed" class="stat-value" style="font-size: 2rem; font-weight: 800; color: #ffffff; margin: 0 0 0.5rem 0;">0</h3>
-            <p style="font-size: 0.75rem; color: var(--text-secondary); margin: 0;">Click to view recent redemptions ↗</p>
-          </div>
-
-          <!-- Card 3: Customer Split -->
-          <div class="card stat-card interactive-card" id="card-analytics-split" style="cursor: pointer; transition: transform 0.15s ease, border-color 0.15s ease; display: flex; flex-direction: column; justify-content: space-between;">
-            <div>
-              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
-                <p class="stat-label" style="margin-bottom: 0; font-size: 0.85rem; font-weight: 600;">Customer Split</p>
-                <span style="font-size: 1.2rem; line-height: 1;">👥</span>
-              </div>
-              <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 0.5rem;">
-                <div>
-                  <span id="analytics-new-cust" style="font-size: 1.25rem; font-weight: 700; color: #ffffff; display: block; line-height: 1.2;">0</span>
-                  <span style="font-size: 0.7rem; color: var(--text-secondary);">New</span>
-                </div>
-                <div style="text-align: right;">
-                  <span id="analytics-returning-cust" style="font-size: 1.25rem; font-weight: 700; color: #ffffff; display: block; line-height: 1.2;">0</span>
-                  <span style="font-size: 0.7rem; color: var(--text-secondary);">Returning</span>
-                </div>
-              </div>
-            </div>
-            <div style="width: 100%; height: 6px; border-radius: 3px; background-color: #3b82f6; overflow: hidden; margin-top: 0.25rem;">
-              <div id="analytics-split-progress" style="height: 100%; background-color: #a855f7; width: 0%; transition: width 0.6s ease;"></div>
+        <div class="form-row" style="grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+          <!-- Star Rating Distribution -->
+          <div class="card">
+            <h3 style="font-size: 1.1rem; font-weight: 600; margin-bottom: 1.25rem;">Rating Distribution</h3>
+            <div id="rating-distribution-container">
+              <!-- JS inserts bars -->
             </div>
           </div>
 
-          <!-- Card 4: Repeat Customer Rate -->
-          <div class="card stat-card interactive-card" id="card-analytics-rate" style="cursor: pointer; transition: transform 0.15s ease, border-color 0.15s ease;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
-              <p class="stat-label" style="margin-bottom: 0; font-size: 0.85rem; font-weight: 600;">Repeat Customer Rate</p>
-              <span style="font-size: 1.2rem; line-height: 1;">🔄</span>
-            </div>
-            <h3 id="analytics-repeat-rate" class="stat-value" style="font-size: 2rem; font-weight: 800; color: #a855f7; margin: 0 0 0.5rem 0;">0.0%</h3>
-            <p style="font-size: 0.75rem; color: var(--text-secondary); margin: 0;">Click to view top customer list ↗</p>
-          </div>
-        </div>
-
-        <!-- DETAILED EXPANDABLE PANEL -->
-        <div id="analytics-details-panel" class="card hidden" style="margin-top: 2rem; padding: 2rem 1.75rem; border-color: var(--border); animation: slideDown 0.3s ease;">
-          <div style="display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 1px solid var(--border); padding-bottom: 1.25rem; margin-bottom: 1.5rem;">
-            <div>
-              <h3 id="analytics-panel-title" style="font-size: 1.25rem; font-weight: 700; color: #ffffff; margin: 0 0 0.25rem 0;">Detailed View</h3>
-              <p id="analytics-panel-subtitle" style="font-size: 0.85rem; color: var(--text-secondary); margin: 0;">Select a card above to inspect metrics</p>
-            </div>
-            <button id="btn-close-analytics-details" class="drawer-close" style="font-size: 1.25rem; color: var(--text-secondary); background: none; border: none; cursor: pointer; padding: 0.25rem 0.5rem;">&times;</button>
-          </div>
-
-          <div id="analytics-panel-content">
-            <!-- Graph Container -->
-            <div id="analytics-chart-view" class="hidden" style="background-color: #0a0a0a; border-radius: 8px; padding: 1.25rem; border: 1px solid var(--border);">
-              <canvas id="analytics-timeline-chart" style="width: 100%; height: 320px; max-height: 320px;"></canvas>
-            </div>
-
-            <!-- Table Containers -->
-            <div id="analytics-table-view" class="hidden" style="overflow-x: auto;">
-              <table class="table" style="width: 100%; border-collapse: collapse; text-align: left;">
-                <thead id="analytics-table-head">
-                  <!-- JS inserts headers -->
-                </thead>
-                <tbody id="analytics-table-body">
-                  <!-- JS inserts rows -->
-                </tbody>
-              </table>
-            </div>
+          <!-- Top Selected Suggestion Chips -->
+          <div class="card">
+            <h3 style="font-size: 1.1rem; font-weight: 600; margin-bottom: 1.25rem;">Top Compliment Chips</h3>
+            <ul id="top-chips-list" style="list-style: none;">
+              <!-- JS inserts top chips -->
+            </ul>
           </div>
         </div>
       </div>
@@ -310,213 +205,99 @@
         <div class="view-header">
           <div class="view-title-area">
             <h2>Settings</h2>
-            <p class="view-subtitle">Configure your stamp card settings and API integrations</p>
+            <p class="view-subtitle">Configure your business details, category, and Google Place ID</p>
           </div>
         </div>
 
         <!-- Top Stat Cards -->
         <div class="stats-grid">
           <div class="card stat-card">
-            <p class="stat-label">Total Customers</p>
-            <h3 id="stat-customers" class="stat-value">0</h3>
+            <p class="stat-label">Total Reviews</p>
+            <h3 id="stat-total-reviews" class="stat-value">0</h3>
           </div>
           <div class="card stat-card">
-            <p class="stat-label">Stamps Added</p>
-            <h3 id="stat-stamps" class="stat-value">0</h3>
+            <p class="stat-label">Google Redirects</p>
+            <h3 id="stat-redirects" class="stat-value">0</h3>
           </div>
           <div class="card stat-card">
-            <p class="stat-label">Redemptions</p>
-            <h3 id="stat-redemptions" class="stat-value">0</h3>
+            <p class="stat-label">5-Star Ratings</p>
+            <h3 id="stat-five-star" class="stat-value">0</h3>
           </div>
           <div class="card stat-card">
-            <p class="stat-label">Ready to Redeem</p>
-            <h3 id="stat-ready" class="stat-value">0</h3>
+            <p class="stat-label">Average Rating</p>
+            <h3 id="stat-avg-rating" class="stat-value">5.0 ★</h3>
           </div>
         </div>
 
         <!-- Shop Settings Config Form -->
         <div class="card" style="max-width: 680px;">
           <form id="dashboard-settings-form">
-            <h3 style="font-size: 1.1rem; font-weight: 600; margin-bottom: 1.25rem;">Program Configuration</h3>
+            <h3 style="font-size: 1.1rem; font-weight: 600; margin-bottom: 1.25rem;">Business Profile Configuration</h3>
             
             <div class="form-group">
-              <label for="settings-shop-name">Shop Name</label>
-              <input type="text" id="settings-shop-name" required placeholder="e.g. Blue Bottle Coffee">
+              <label for="settings-shop-name">Business / Shop Name</label>
+              <input type="text" id="settings-shop-name" required placeholder="e.g. Brew & Bake Cafe">
             </div>
 
-            <div class="form-row">
-              <div class="form-group">
-                <label for="settings-threshold">Reward Threshold (Stamps)</label>
-                <input type="number" id="settings-threshold" min="1" max="25" required>
-              </div>
-              <div class="form-group">
-                <label>Terminal Status</label>
-                <div class="toggle-container">
-                  <span id="status-toggle-label" class="toggle-label-text">Active</span>
-                  <label class="switch-control">
-                    <input type="checkbox" id="settings-status" checked>
-                    <span class="switch-slider"></span>
-                  </label>
-                </div>
-              </div>
+            <div class="form-group">
+              <label for="settings-category">Business Category</label>
+              <select id="settings-category" required>
+                <option value="cafe">☕ Cafe & Restaurant</option>
+                <option value="hotel">🏨 Hotel & Resort / Lodging</option>
+                <option value="salon">✂️ Salon & Spa / Beauty</option>
+                <option value="gym">🏋️ Gym & Fitness Center</option>
+                <option value="retail">🛍️ Retail & Clothing Store</option>
+                <option value="bakery">🥐 Bakery & Confectionery</option>
+                <option value="clinic">🩺 Clinic & Healthcare</option>
+                <option value="auto">🚗 Car Wash & Auto Repair</option>
+                <option value="coaching">📚 Coaching & Education</option>
+                <option value="other">🏪 General Business / Other</option>
+              </select>
             </div>
 
-            <div class="form-group" style="margin-bottom: 2rem;">
-              <label for="settings-reward-description">Reward Description</label>
-              <input type="text" id="settings-reward-description" required placeholder="e.g. Free Brewed Coffee!">
+            <div class="form-group">
+              <label for="settings-google-place-id">Google Place ID</label>
+              <input type="text" id="settings-google-place-id" placeholder="e.g. ChIJN1t_tDeuEmsRUsoyG83frY4">
+              <small style="font-size: 0.75rem; color: var(--text-secondary);">Find your Google Place ID to link 1-click Google Reviews</small>
             </div>
 
-            <div class="form-group" style="margin-bottom: 2rem;">
-              <label for="settings-google-review-link">Google Profile / Review Link</label>
-              <input type="url" id="settings-google-review-link" placeholder="e.g. https://g.page/r/sample-review-link">
-              <span style="font-size: 0.75rem; color: var(--text-secondary); margin-top: 0.25rem; display: block;">
-                Used for template-based customer review requests on their first stamp.
-              </span>
-              <button type="button" id="copy-ai-link-btn" class="btn btn-secondary" style="margin-top: 0.75rem; display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.75rem; padding: 0.4rem 0.8rem; align-self: flex-start;">
-                <i data-lucide="copy" style="width: 14px; height: 14px;"></i> Copy AI Link
-              </button>
-            </div>
-
-            <div style="display: flex; gap: 0.75rem; justify-content: flex-end; align-items: center; border-top: 1px solid var(--border); padding-top: 1.5rem; margin-top: 1.5rem;">
-              <button type="submit" class="btn btn-primary" style="padding-left: 1.5rem; padding-right: 1.5rem;">
-                Save Changes
-              </button>
-            </div>
-          </form>
-        </div>
-
-      <!-- WHATSAPP CREDENTIALS CARD -->
-      <div class="card" style="margin-top: 2rem; margin-bottom: 2rem;">
-        <div class="card-header">
-          <h3 class="card-title">WhatsApp API Settings</h3>
-          <p class="card-subtitle">Configure a custom Meta Cloud API account or use the default platform sandbox</p>
-        </div>
-        <div class="card-body">
-          <form id="dashboard-whatsapp-settings-form">
-            <div class="form-group" style="margin-bottom: 1.5rem;">
-              <div style="display: flex; justify-content: space-between; align-items: center;">
-                <div>
-                  <label style="margin-bottom: 0; font-weight: 600; cursor: pointer;" for="settings-use-custom-wa">Use Custom Credentials</label>
-                  <span style="font-size: 0.75rem; color: var(--text-secondary); display: block;">Send WhatsApp stamp alerts from your own Meta WhatsApp Developer App</span>
-                </div>
+            <div class="form-group" style="margin-top: 1.5rem;">
+              <label>System Active Status</label>
+              <div style="display: flex; align-items: center; justify-content: space-between; padding: 0.75rem 1rem; background-color: var(--bg-primary); border: 1px solid var(--border); border-radius: var(--radius-btn);">
+                <span id="status-toggle-label" style="font-size: 0.875rem; font-weight: 500;">Active</span>
                 <label class="switch-control">
-                  <input type="checkbox" id="settings-use-custom-wa">
+                  <input type="checkbox" id="settings-status" checked>
                   <span class="switch-slider"></span>
                 </label>
               </div>
             </div>
 
-            <div id="custom-wa-fields" class="hidden">
-              <div class="form-group" style="margin-bottom: 1.5rem;">
-                <label for="settings-custom-wa-phone-id">Meta Phone Number ID</label>
-                <input type="text" id="settings-custom-wa-phone-id" placeholder="e.g. 109843781290384">
-              </div>
-
-              <div class="form-group" style="margin-bottom: 1.5rem;">
-                <label for="settings-custom-wa-token">Meta Access Token (System User)</label>
-                <input type="password" id="settings-custom-wa-token" placeholder="EAATGuhvnbsYBA...">
-              </div>
-            </div>
-
             <div style="display: flex; gap: 0.75rem; justify-content: flex-end; align-items: center; border-top: 1px solid var(--border); padding-top: 1.5rem; margin-top: 1.5rem;">
               <button type="submit" class="btn btn-primary" style="padding-left: 1.5rem; padding-right: 1.5rem;">
-                Save WhatsApp Settings
+                Save Configuration
               </button>
             </div>
           </form>
         </div>
-      </div>
 
       </div>
 
     </div>
   </main>
 
-  <!-- Customer logs timeline drawer (Slide-in) -->
-  <div id="drawer-overlay" class="drawer-overlay"></div>
-  <div id="slide-drawer" class="slide-drawer">
-    <div class="drawer-header">
-      <div>
-        <h3 id="drawer-cust-name" style="font-size: 1.25rem; font-weight: 600;">Valued Customer</h3>
-        <p id="drawer-cust-phone" style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 0.125rem;">00000 00000</p>
-      </div>
-      <button id="drawer-close" class="drawer-close">&times;</button>
-    </div>
-    <div class="drawer-content">
-      <h4 style="font-size: 0.75rem; font-weight: 600; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 1.25rem;">
-        Card Activity Trail
-      </h4>
-      <div id="drawer-history-timeline" class="history-timeline">
-        <!-- JS timeline items -->
-      </div>
-    </div>
-  </div>
-
-
-
   <!-- Toast system -->
   <div id="toast-container" class="toast-container"></div>
 
   <!-- Made with StampLoyal Watermark -->
-  <div class="watermark">Made with StampLoyal</div>
+  <div class="watermark">Powered by StampLoyal AI</div>
 
-  <!-- Suspended Subscription Modal -->
-  <div id="suspended-modal" class="modal-overlay" style="z-index: 99999; background-color: rgba(6, 6, 6, 0.95); backdrop-filter: blur(8px);">
-    <div class="modal-box" style="text-align: center; max-width: 440px; border-color: var(--accent-red); box-shadow: 0 0 30px rgba(239, 68, 68, 0.2); display: flex; flex-direction: column; align-items: center;">
-      <div style="margin-bottom: 1.5rem; display: inline-flex; align-items: center; justify-content: center; width: 64px; height: 64px; border-radius: 50%; background-color: rgba(239, 68, 68, 0.1); color: var(--accent-red);">
-        <i data-lucide="alert-triangle" style="width: 32px; height: 32px;"></i>
-      </div>
-      <h2 style="font-size: 1.5rem; font-weight: 700; margin-bottom: 1rem; color: #ffffff;">Subscription Over</h2>
-      <p style="color: var(--text-secondary); font-size: 0.95rem; line-height: 1.6; margin-bottom: 2rem;">
-        Your subscription is over. Contact admin to use this tool further.
-      </p>
-      <button id="btn-suspended-logout" class="btn btn-secondary btn-full" style="padding: 0.75rem; border-color: var(--border);">
-        <i data-lucide="log-out" style="width: 16px; height: 16px;"></i> Logout
-      </button>
-    </div>
-  </div>
-
-  <!-- Central Tab / Route Router Bootstrapper -->
+  <!-- Central Tab Router -->
   <script>
-    // Verify authentication
     const token = localStorage.getItem('shop_token');
     if (!token) {
       window.location.href = '/';
     }
 
-    // Intercept fetch calls to detect suspension
-    const originalFetch = window.fetch;
-    window.fetch = async function(...args) {
-      const response = await originalFetch(...args);
-      if (response.status === 403) {
-        try {
-          const clone = response.clone();
-          const data = await clone.json();
-          if (data && data.isSuspended) {
-            showSuspensionModal();
-          }
-        } catch (e) {
-          // ignore parsing error
-        }
-      }
-      return response;
-    };
-
-    function showSuspensionModal() {
-      const modal = document.getElementById('suspended-modal');
-      if (modal && !modal.classList.contains('active')) {
-        modal.classList.add('active');
-        if (window.lucide) {
-          window.lucide.createIcons();
-        }
-      }
-    }
-
-    // Initialize global configuration variables
-    window.shopThreshold = 5;
-    window.shopRewardDescription = 'Free item on us!';
-
-    // Toast Utility
     window.showToast = function(message, type = 'success') {
       const container = document.getElementById('toast-container');
       const toast = document.createElement('div');
@@ -528,7 +309,7 @@
 
       toast.innerHTML = `<i data-lucide="${icon}"></i> <span>${message}</span>`;
       container.appendChild(toast);
-      lucide.createIcons();
+      if (window.lucide) lucide.createIcons();
 
       setTimeout(() => {
         toast.style.animation = 'toastIn 0.3s reverse forwards';
@@ -536,16 +317,11 @@
       }, 3500);
     };
 
-    // Logout
     document.getElementById('btn-logout').addEventListener('click', () => {
-      localStorage.removeItem('shop_token');
-      localStorage.removeItem('shop_name');
-      localStorage.removeItem('shop_email');
-      localStorage.removeItem('shop_id');
+      localStorage.clear();
       window.location.href = '/';
     });
 
-    // Tab Switching
     const tabButtons = document.querySelectorAll('.tab-btn');
     const tabViews = document.querySelectorAll('.tab-view');
 
@@ -564,77 +340,25 @@
           }
         });
 
-        // Trigger tab initializers
-        if (clickedTab === 'terminal') {
-          if (window.resetTerminal) window.resetTerminal();
-        } else if (clickedTab === 'customers') {
-          if (window.loadCustomersTab) window.loadCustomersTab();
-        } else if (clickedTab === 'activity') {
-          if (window.loadActivityTab) window.loadActivityTab();
-        } else if (clickedTab === 'settings') {
-          if (window.loadShopSettingsAndStats) window.loadShopSettingsAndStats();
-        } else if (clickedTab === 'analytics') {
-          if (window.loadAnalyticsTab) window.loadAnalyticsTab();
-        }
+        if (clickedTab === 'review-link' && window.loadReviewTab) window.loadReviewTab();
+        if (clickedTab === 'reviews' && window.loadReviewsTab) window.loadReviewsTab();
+        if (clickedTab === 'analytics' && window.loadAnalyticsTab) window.loadAnalyticsTab();
+        if (clickedTab === 'settings' && window.loadShopSettingsAndStats) window.loadShopSettingsAndStats();
       });
     });
 
-    // Run startup load
     document.addEventListener('DOMContentLoaded', () => {
-      // Setup suspended logout
-      const suspendedLogoutBtn = document.getElementById('btn-suspended-logout');
-      if (suspendedLogoutBtn) {
-        suspendedLogoutBtn.addEventListener('click', () => {
-          localStorage.removeItem('shop_token');
-          localStorage.removeItem('shop_name');
-          localStorage.removeItem('shop_email');
-          localStorage.removeItem('shop_id');
-          window.location.href = '/';
-        });
-      }
-
-      lucide.createIcons();
-
-      // Theme Switcher Logic
-      const themeToggleBtn = document.getElementById('btn-theme-toggle');
-      const themeDropdown = document.getElementById('theme-dropdown');
-
-      if (themeToggleBtn && themeDropdown) {
-        themeToggleBtn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          themeDropdown.classList.toggle('hidden');
-        });
-
-        document.addEventListener('click', () => {
-          themeDropdown.classList.add('hidden');
-        });
-
-        const themeOptions = themeDropdown.querySelectorAll('.theme-option');
-        themeOptions.forEach(opt => {
-          opt.addEventListener('click', (e) => {
-            const themeName = e.currentTarget.dataset.theme;
-            document.documentElement.setAttribute('data-theme', themeName);
-            localStorage.setItem('app_theme', themeName);
-            themeDropdown.classList.add('hidden');
-          });
-        });
-      }
-      
-      // Load initial settings/stats (to set global shopThreshold)
-      if (window.loadShopSettingsAndStats) {
-        window.loadShopSettingsAndStats();
-      }
+      if (window.lucide) lucide.createIcons();
+      if (window.loadReviewTab) window.loadReviewTab();
+      if (window.loadShopSettingsAndStats) window.loadShopSettingsAndStats();
     });
   </script>
 
-  <!-- Load Chart.js CDN for Vanilla analytics tab visual line charts -->
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
-  <!-- Load Tab Script Modules -->
-  <script src="js/terminal.js"></script>
-  <script src="js/customers.js"></script>
-  <script src="js/activity.js"></script>
+  <!-- Module Scripts -->
+  <script src="js/reviewTab.js"></script>
+  <script src="js/reviewsTab.js"></script>
+  <script src="js/analyticsTab.js"></script>
   <script src="js/settings.js"></script>
-  <script src="js/analytics.js"></script>
+
 </body>
 </html>
